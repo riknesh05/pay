@@ -8,9 +8,21 @@ interface TransactionCardProps {
 function getCategoryIcon(category: string): string {
   const icons: Record<string, string> = {
     'Groceries': '🛒',
-    'Snacks': '🍿', 
-    'Lending': '🤝',
-    'Others': '📦'
+    'Food & Dining': '🍽️',
+    'Transportation': '🚗',
+    'Shopping': '🛍️',
+    'Bills & Utilities': '💡',
+    'Healthcare': '🏥',
+    'Entertainment': '🎬',
+    'Education': '📚',
+    'Travel': '✈️',
+    'Fuel': '⛽',
+    'ATM/Bank': '🏧',
+    'Lending/EMI': '🤝',
+    'Others': '📦',
+    // Legacy categories
+    'Snacks': '🍿',
+    'Lending': '🤝'
   };
   return icons[category] || '📦';
 }
@@ -41,6 +53,12 @@ export default function TransactionCard({ transaction }: TransactionCardProps) {
         <div>
           <p className="font-medium text-gray-900">{transaction.category}</p>
           <p className="text-sm text-gray-500">{transaction.note || 'No note'}</p>
+          {transaction.location && (
+            <p className="text-xs text-gray-400 flex items-center">
+              <span className="mr-1">📍</span>
+              {transaction.location}
+            </p>
+          )}
           <p className="text-xs text-gray-400">{formatDate(transaction.date)}</p>
         </div>
       </div>

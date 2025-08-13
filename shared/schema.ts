@@ -8,6 +8,7 @@ export const transactions = pgTable("transactions", {
   amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
   category: text("category").notNull(),
   note: text("note"),
+  location: text("location"),
   date: timestamp("date").notNull().default(sql`now()`),
 });
 

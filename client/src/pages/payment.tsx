@@ -11,6 +11,7 @@ import { formatIndianCurrency, parseAmount } from "@/lib/currency";
 const paymentSchema = z.object({
   amount: z.string().min(1, "Amount is required"),
   note: z.string().optional(),
+  location: z.string().optional(),
 });
 
 type PaymentForm = z.infer<typeof paymentSchema>;
@@ -24,6 +25,7 @@ export default function Payment() {
     defaultValues: {
       amount: "",
       note: "",
+      location: "",
     },
   });
 
@@ -41,7 +43,7 @@ export default function Payment() {
     setTimeout(() => {
       setIsProcessing(false);
       // Navigate to category selection with payment data
-      setLocation(`/category?amount=${amount}&note=${encodeURIComponent(data.note || '')}`);
+      setLocation(`/category?amount=${amount}&note=${encodeURIComponent(data.note || '')}&location=${encodeURIComponent(data.location || '')}`);
     }, 2000);
   };
 
@@ -91,6 +93,24 @@ export default function Payment() {
               type="text"
               placeholder="Add a note..."
             />
+          </div>
+
+          <div>
+            <Label htmlFor="location" className="block text-sm font-medium text-gray-700 mb-2">
+              Location (Optional)
+            </Label>
+            <div className="relative">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <span className="text-gray-500">📍</span>
+              </div>
+              <Input
+                {...form.register("location")}
+                id="location"
+                type="text"
+                className="pl-10"
+                placeholder="Where did you pay?"
+              />
+            </div>
           </div>
 
           <div className="flex space-x-3 pt-4">

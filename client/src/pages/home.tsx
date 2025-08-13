@@ -2,11 +2,17 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { Transaction } from "@shared/schema";
 import TransactionCard from "@/components/transaction-card";
+import { formatIndianCurrency } from "@/lib/currency";
 
 export default function Home() {
   const { data: transactions = [], isLoading } = useQuery<Transaction[]>({
     queryKey: ["/api/transactions"],
   });
+
+  // Calculate dynamic balance (starting balance minus total spent)
+  const startingBalance = 25000;
+  const totalSpent = transactions.reduce((sum, t) => sum + parseFloat(t.amount), 0);
+  const currentBalance = startingBalance - totalSpent;
 
   return (
     <div className="space-y-6">
@@ -15,7 +21,7 @@ export default function Home() {
         <div className="flex justify-between items-start mb-4">
           <div>
             <p className="text-white/80 text-sm">Available Balance</p>
-            <p className="text-3xl font-bold">₹25,000.00</p>
+            <p className="text-3xl font-bold">{formatIndianCurrency(currentBalance)}</p>
           </div>
           <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center">
             <span className="text-xl">💳</span>

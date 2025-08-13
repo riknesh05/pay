@@ -9,19 +9,29 @@ import { useToast } from "@/hooks/use-toast";
 interface CategoryData {
   amount: number;
   note: string;
+  location: string;
 }
 
 const categories = [
   { name: "Groceries", icon: "🛒" },
-  { name: "Snacks", icon: "🍿" },
-  { name: "Lending", icon: "🤝" },
+  { name: "Food & Dining", icon: "🍽️" },
+  { name: "Transportation", icon: "🚗" },
+  { name: "Shopping", icon: "🛍️" },
+  { name: "Bills & Utilities", icon: "💡" },
+  { name: "Healthcare", icon: "🏥" },
+  { name: "Entertainment", icon: "🎬" },
+  { name: "Education", icon: "📚" },
+  { name: "Travel", icon: "✈️" },
+  { name: "Fuel", icon: "⛽" },
+  { name: "ATM/Bank", icon: "🏧" },
+  { name: "Lending/EMI", icon: "🤝" },
   { name: "Others", icon: "📦" },
 ];
 
 export default function Category() {
   const [, setLocation] = useLocation();
   const [selectedCategory, setSelectedCategory] = useState<string>("");
-  const [paymentData, setPaymentData] = useState<CategoryData>({ amount: 0, note: "" });
+  const [paymentData, setPaymentData] = useState<CategoryData>({ amount: 0, note: "", location: "" });
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
@@ -30,17 +40,18 @@ export default function Category() {
     const params = new URLSearchParams(window.location.search);
     const amount = parseFloat(params.get("amount") || "0");
     const note = params.get("note") || "";
+    const location = params.get("location") || "";
     
     if (amount <= 0) {
       setLocation("/");
       return;
     }
     
-    setPaymentData({ amount, note });
+    setPaymentData({ amount, note, location });
   }, [setLocation]);
 
   const saveTransactionMutation = useMutation({
-    mutationFn: async (transactionData: { amount: string; category: string; note?: string }) => {
+    mutationFn: async (transactionData: { amount: string; category: string; note?: string; location?: string }) => {
       const response = await apiRequest("POST", "/api/transactions", transactionData);
       return response.json();
     },
@@ -68,6 +79,7 @@ export default function Category() {
       amount: paymentData.amount.toString(),
       category: selectedCategory,
       note: paymentData.note,
+      location: paymentData.location,
     });
   };
 
@@ -90,19 +102,19 @@ export default function Category() {
 
         <div className="space-y-4">
           <h3 className="font-medium text-gray-900">Select Category</h3>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-3 max-h-64 overflow-y-auto">
             {categories.map((category) => (
               <button
                 key={category.name}
                 onClick={() => setSelectedCategory(category.name)}
-                className={`p-4 border-2 rounded-xl hover:border-primary hover:bg-primary/5 transition-all ${
+                className={`p-3 border-2 rounded-xl hover:border-primary hover:bg-primary/5 transition-all ${
                   selectedCategory === category.name
                     ? "border-primary bg-primary/10"
                     : "border-gray-200"
                 }`}
               >
-                <span className="text-2xl mb-2 block">{category.icon}</span>
-                <span className="font-medium text-gray-900">{category.name}</span>
+                <span className="text-xl mb-1 block">{category.icon}</span>
+                <span className="font-medium text-gray-900 text-sm">{category.name}</span>
               </button>
             ))}
           </div>

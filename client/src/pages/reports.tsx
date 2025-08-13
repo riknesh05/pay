@@ -9,9 +9,21 @@ Chart.register(...registerables);
 function getCategoryIcon(category: string): string {
   const icons: Record<string, string> = {
     'Groceries': '🛒',
+    'Food & Dining': '🍽️',
+    'Transportation': '🚗',
+    'Shopping': '🛍️',
+    'Bills & Utilities': '💡',
+    'Healthcare': '🏥',
+    'Entertainment': '🎬',
+    'Education': '📚',
+    'Travel': '✈️',
+    'Fuel': '⛽',
+    'ATM/Bank': '🏧',
+    'Lending/EMI': '🤝',
+    'Others': '📦',
+    // Legacy categories
     'Snacks': '🍿',
-    'Lending': '🤝',
-    'Others': '📦'
+    'Lending': '🤝'
   };
   return icons[category] || '📦';
 }

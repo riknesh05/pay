@@ -25,7 +25,9 @@ export class MemStorage implements IStorage {
     const transaction: Transaction = { 
       ...insertTransaction, 
       id,
-      date: new Date()
+      date: new Date(),
+      note: insertTransaction.note || null,
+      location: insertTransaction.location || null
     };
     this.transactions.set(id, transaction);
     return transaction;
