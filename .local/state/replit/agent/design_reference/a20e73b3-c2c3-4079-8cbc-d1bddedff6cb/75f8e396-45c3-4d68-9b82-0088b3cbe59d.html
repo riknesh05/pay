@@ -1,0 +1,716 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PayTrack - Smart Payment System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                fontFamily: {
+                    'inter': ['Inter', 'sans-serif'],
+                },
+                colors: {
+                    'primary': '#34D399',
+                    'primary-dark': '#10B981',
+                    'success': '#059669',
+                }
+            }
+        }
+    };
+    </script>
+</head>
+<body class="bg-gray-50 font-inter">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm border-b">
+        <div class="max-w-4xl mx-auto px-4">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+                        <span class="text-white font-bold text-sm">₹</span>
+                    </div>
+                    <h1 class="text-xl font-bold text-gray-900">PayTrack</h1>
+                </div>
+                <div class="flex space-x-1">
+                    <button id="homeTab" class="px-4 py-2 text-sm font-medium text-primary bg-primary/10 rounded-lg">
+                        Home
+                    </button>
+                    <button id="reportsTab" class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-primary rounded-lg">
+                        Reports
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <div class="max-w-4xl mx-auto px-4 py-6">
+        
+        <!-- Home Screen -->
+        <div id="homeScreen" class="space-y-6">
+            <!-- Balance Card -->
+            <div class="bg-gradient-to-r from-primary to-primary-dark rounded-2xl p-6 text-white">
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <p class="text-white/80 text-sm">Available Balance</p>
+                        <p class="text-3xl font-bold">₹25,000.00</p>
+                    </div>
+                    <div class="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center">
+                        <span class="text-xl">💳</span>
+                    </div>
+                </div>
+                <button id="makePaymentBtn" class="w-full bg-white text-primary font-semibold py-3 px-4 rounded-xl hover:bg-gray-50 transition-colors">
+                    Make Payment
+                </button>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="grid grid-cols-2 gap-4">
+                <div class="bg-white rounded-xl p-4 border border-gray-100 hover:border-primary/30 transition-colors cursor-pointer">
+                    <div class="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center mb-3">
+                        <span class="text-lg">📊</span>
+                    </div>
+                    <h3 class="font-semibold text-gray-900">View Reports</h3>
+                    <p class="text-sm text-gray-500 mt-1">Track your spending</p>
+                </div>
+                <div class="bg-white rounded-xl p-4 border border-gray-100 hover:border-primary/30 transition-colors cursor-pointer">
+                    <div class="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center mb-3">
+                        <span class="text-lg">🔄</span>
+                    </div>
+                    <h3 class="font-semibold text-gray-900">Quick Repeat</h3>
+                    <p class="text-sm text-gray-500 mt-1">Last transaction</p>
+                </div>
+            </div>
+
+            <!-- Recent Transactions -->
+            <div class="bg-white rounded-xl border border-gray-100">
+                <div class="p-4 border-b border-gray-100">
+                    <h2 class="font-semibold text-gray-900">Recent Transactions</h2>
+                </div>
+                <div id="transactionsList" class="divide-y divide-gray-100">
+                    <!-- Transactions will be populated by JavaScript -->
+                    <div class="p-4 text-center text-gray-500">
+                        <span class="text-4xl mb-2 block">📝</span>
+                        <p class="font-medium">No transactions yet</p>
+                        <p class="text-sm">Make your first payment to get started</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment Screen -->
+        <div id="paymentScreen" class="hidden space-y-6">
+            <div class="bg-white rounded-xl border border-gray-100 p-6">
+                <div class="text-center mb-6">
+                    <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="text-2xl">💸</span>
+                    </div>
+                    <h2 class="text-xl font-bold text-gray-900 mb-2">Make Payment</h2>
+                    <p class="text-gray-500">Enter amount and confirm payment</p>
+                </div>
+
+                <form id="paymentForm" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Amount</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <span class="text-gray-500 font-medium">₹</span>
+                            </div>
+                            <input 
+                                type="number" 
+                                id="paymentAmount" 
+                                class="w-full pl-8 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-lg font-medium"
+                                placeholder="0.00"
+                                step="0.01"
+                                min="1"
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Payment Note (Optional)</label>
+                        <input 
+                            type="text" 
+                            id="paymentNote" 
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                            placeholder="Add a note..."
+                        >
+                    </div>
+
+                    <div class="flex space-x-3 pt-4">
+                        <button 
+                            type="button" 
+                            id="cancelPaymentBtn" 
+                            class="flex-1 py-3 px-4 border border-gray-300 text-gray-700 font-medium rounded-lg hover:bg-gray-50 transition-colors"
+                        >
+                            Cancel
+                        </button>
+                        <button 
+                            type="submit" 
+                            id="confirmPaymentBtn" 
+                            class="flex-1 py-3 px-4 bg-primary text-white font-medium rounded-lg hover:bg-primary-dark transition-colors"
+                        >
+                            Pay Now
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Category Selection Screen -->
+        <div id="categoryScreen" class="hidden space-y-6">
+            <div class="bg-white rounded-xl border border-gray-100 p-6">
+                <div class="text-center mb-6">
+                    <div class="w-16 h-16 bg-success/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="text-2xl">✅</span>
+                    </div>
+                    <h2 class="text-xl font-bold text-gray-900 mb-2">Payment Successful!</h2>
+                    <p class="text-gray-500">Now select a category for this transaction</p>
+                    <div class="bg-gray-50 rounded-lg p-3 mt-4">
+                        <p class="text-sm text-gray-600">Amount Paid</p>
+                        <p id="paidAmount" class="text-2xl font-bold text-gray-900">₹0.00</p>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <h3 class="font-medium text-gray-900">Select Category</h3>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button class="category-btn p-4 border-2 border-gray-200 rounded-xl hover:border-primary hover:bg-primary/5 transition-all" data-category="Groceries">
+                            <span class="text-2xl mb-2 block">🛒</span>
+                            <span class="font-medium text-gray-900">Groceries</span>
+                        </button>
+                        <button class="category-btn p-4 border-2 border-gray-200 rounded-xl hover:border-primary hover:bg-primary/5 transition-all" data-category="Snacks">
+                            <span class="text-2xl mb-2 block">🍿</span>
+                            <span class="font-medium text-gray-900">Snacks</span>
+                        </button>
+                        <button class="category-btn p-4 border-2 border-gray-200 rounded-xl hover:border-primary hover:bg-primary/5 transition-all" data-category="Lending">
+                            <span class="text-2xl mb-2 block">🤝</span>
+                            <span class="font-medium text-gray-900">Lending</span>
+                        </button>
+                        <button class="category-btn p-4 border-2 border-gray-200 rounded-xl hover:border-primary hover:bg-primary/5 transition-all" data-category="Others">
+                            <span class="text-2xl mb-2 block">📦</span>
+                            <span class="font-medium text-gray-900">Others</span>
+                        </button>
+                    </div>
+
+                    <button 
+                        id="saveCategoryBtn" 
+                        class="w-full py-3 px-4 bg-success text-white font-medium rounded-lg hover:bg-success/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed" 
+                        disabled
+                    >
+                        Save & Complete
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reports Screen -->
+        <div id="reportsScreen" class="hidden space-y-6">
+            <!-- Summary Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-white rounded-xl p-6 border border-gray-100">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-500">Total Spent</p>
+                            <p id="totalSpent" class="text-2xl font-bold text-gray-900">₹0.00</p>
+                        </div>
+                        <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center">
+                            <span class="text-xl">💸</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl p-6 border border-gray-100">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-500">Transactions</p>
+                            <p id="totalTransactions" class="text-2xl font-bold text-gray-900">0</p>
+                        </div>
+                        <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                            <span class="text-xl">📊</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl p-6 border border-gray-100">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-500">Top Category</p>
+                            <p id="topCategory" class="text-xl font-bold text-gray-900">None</p>
+                        </div>
+                        <div class="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center">
+                            <span class="text-xl">🏆</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white rounded-xl p-6 border border-gray-100">
+                    <h3 class="font-bold text-gray-900 mb-4">Spending by Category</h3>
+                    <div class="h-64">
+                        <canvas id="pieChart"></canvas>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl p-6 border border-gray-100">
+                    <h3 class="font-bold text-gray-900 mb-4">Monthly Trend</h3>
+                    <div class="h-64">
+                        <canvas id="barChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Category Breakdown -->
+            <div class="bg-white rounded-xl border border-gray-100">
+                <div class="p-4 border-b border-gray-100">
+                    <h3 class="font-bold text-gray-900">Category Breakdown</h3>
+                </div>
+                <div id="categoryBreakdown" class="p-4">
+                    <div class="text-center py-8 text-gray-500">
+                        <span class="text-4xl mb-2 block">📈</span>
+                        <p class="font-medium">No spending data available</p>
+                        <p class="text-sm">Make some payments to see your spending breakdown</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-xl p-6 text-center">
+            <div class="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+            <p class="font-medium text-gray-900">Processing Payment...</p>
+        </div>
+    </div>
+
+    <script>
+        // Application State
+        let currentScreen = 'home';
+        let transactions = [];
+        let currentPayment = null;
+        let selectedCategory = null;
+
+        // DOM Elements
+        const homeTab = document.getElementById('homeTab');
+        const reportsTab = document.getElementById('reportsTab');
+        const homeScreen = document.getElementById('homeScreen');
+        const paymentScreen = document.getElementById('paymentScreen');
+        const categoryScreen = document.getElementById('categoryScreen');
+        const reportsScreen = document.getElementById('reportsScreen');
+        const makePaymentBtn = document.getElementById('makePaymentBtn');
+        const paymentForm = document.getElementById('paymentForm');
+        const cancelPaymentBtn = document.getElementById('cancelPaymentBtn');
+        const loadingOverlay = document.getElementById('loadingOverlay');
+        const categoryBtns = document.querySelectorAll('.category-btn');
+        const saveCategoryBtn = document.getElementById('saveCategoryBtn');
+
+        // Initialize App
+        function init() {
+            // Load sample data for demo
+            loadSampleData();
+            updateUI();
+            initEventListeners();
+        }
+
+        // Load sample transactions for demonstration
+        function loadSampleData() {
+            const sampleTransactions = [
+                {
+                    id: 1,
+                    amount: 150.75,
+                    category: 'Groceries',
+                    note: 'Weekly shopping',
+                    date: new Date(Date.now() - 86400000 * 2) // 2 days ago
+                },
+                {
+                    id: 2,
+                    amount: 45.50,
+                    category: 'Snacks',
+                    note: 'Coffee and snacks',
+                    date: new Date(Date.now() - 86400000) // 1 day ago
+                },
+                {
+                    id: 3,
+                    amount: 200.00,
+                    category: 'Lending',
+                    note: 'Loan to friend',
+                    date: new Date(Date.now() - 86400000 * 3) // 3 days ago
+                }
+            ];
+            transactions = sampleTransactions;
+        }
+
+        // Event Listeners
+        function initEventListeners() {
+            homeTab.addEventListener('click', () => showScreen('home'));
+            reportsTab.addEventListener('click', () => showScreen('reports'));
+            makePaymentBtn.addEventListener('click', () => showScreen('payment'));
+            cancelPaymentBtn.addEventListener('click', () => showScreen('home'));
+            paymentForm.addEventListener('submit', handlePayment);
+            saveCategoryBtn.addEventListener('click', saveTransaction);
+
+            categoryBtns.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    // Remove selection from all buttons
+                    categoryBtns.forEach(b => {
+                        b.classList.remove('border-primary', 'bg-primary/10');
+                        b.classList.add('border-gray-200');
+                    });
+                    
+                    // Add selection to clicked button
+                    btn.classList.remove('border-gray-200');
+                    btn.classList.add('border-primary', 'bg-primary/10');
+                    
+                    selectedCategory = btn.dataset.category;
+                    saveCategoryBtn.disabled = false;
+                });
+            });
+        }
+
+        // Screen Navigation
+        function showScreen(screen) {
+            // Hide all screens
+            homeScreen.classList.add('hidden');
+            paymentScreen.classList.add('hidden');
+            categoryScreen.classList.add('hidden');
+            reportsScreen.classList.add('hidden');
+
+            // Update tab states
+            homeTab.classList.remove('text-primary', 'bg-primary/10');
+            reportsTab.classList.remove('text-primary', 'bg-primary/10');
+            homeTab.classList.add('text-gray-600');
+            reportsTab.classList.add('text-gray-600');
+
+            // Show selected screen
+            currentScreen = screen;
+            switch(screen) {
+                case 'home':
+                    homeScreen.classList.remove('hidden');
+                    homeTab.classList.remove('text-gray-600');
+                    homeTab.classList.add('text-primary', 'bg-primary/10');
+                    updateTransactionsList();
+                    break;
+                case 'payment':
+                    paymentScreen.classList.remove('hidden');
+                    document.getElementById('paymentAmount').focus();
+                    break;
+                case 'category':
+                    categoryScreen.classList.remove('hidden');
+                    document.getElementById('paidAmount').textContent = `₹${currentPayment.amount.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+                    break;
+                case 'reports':
+                    reportsScreen.classList.remove('hidden');
+                    reportsTab.classList.remove('text-gray-600');
+                    reportsTab.classList.add('text-primary', 'bg-primary/10');
+                    updateReports();
+                    break;
+            }
+        }
+
+        // Handle Payment
+        function handlePayment(e) {
+            e.preventDefault();
+            
+            const amount = parseFloat(document.getElementById('paymentAmount').value);
+            const note = document.getElementById('paymentNote').value;
+
+            if (amount <= 0) {
+                alert('Please enter a valid amount');
+                return;
+            }
+
+            // Show loading
+            loadingOverlay.classList.remove('hidden');
+
+            // Simulate payment processing
+            setTimeout(() => {
+                currentPayment = {
+                    id: Date.now(),
+                    amount: amount,
+                    note: note,
+                    date: new Date()
+                };
+
+                // Clear form
+                paymentForm.reset();
+                
+                // Hide loading and show category selection
+                loadingOverlay.classList.add('hidden');
+                showScreen('category');
+            }, 2000);
+        }
+
+        // Save Transaction with Category
+        function saveTransaction() {
+            if (!selectedCategory || !currentPayment) return;
+
+            // Add category to current payment and save
+            currentPayment.category = selectedCategory;
+            transactions.unshift(currentPayment);
+
+            // Reset state
+            currentPayment = null;
+            selectedCategory = null;
+            saveCategoryBtn.disabled = true;
+            
+            // Reset category selection UI
+            categoryBtns.forEach(btn => {
+                btn.classList.remove('border-primary', 'bg-primary/10');
+                btn.classList.add('border-gray-200');
+            });
+
+            // Show success and go home
+            showScreen('home');
+            
+            // Show success message (you could make this more sophisticated)
+            setTimeout(() => {
+                alert('Payment completed and categorized successfully!');
+            }, 500);
+        }
+
+        // Update Transactions List
+        function updateTransactionsList() {
+            const transactionsList = document.getElementById('transactionsList');
+            
+            if (transactions.length === 0) {
+                transactionsList.innerHTML = `
+                    <div class="p-4 text-center text-gray-500">
+                        <span class="text-4xl mb-2 block">📝</span>
+                        <p class="font-medium">No transactions yet</p>
+                        <p class="text-sm">Make your first payment to get started</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const recentTransactions = transactions.slice(0, 5);
+            transactionsList.innerHTML = recentTransactions.map(transaction => `
+                <div class="flex items-center justify-between p-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center">
+                            <span>${getCategoryIcon(transaction.category)}</span>
+                        </div>
+                        <div>
+                            <p class="font-medium text-gray-900">${transaction.category}</p>
+                            <p class="text-sm text-gray-500">${transaction.note || 'No note'}</p>
+                            <p class="text-xs text-gray-400">${formatDate(transaction.date)}</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-semibold text-gray-900">₹${transaction.amount.toLocaleString('en-IN', {minimumFractionDigits: 2})}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Update Reports
+        function updateReports() {
+            if (transactions.length === 0) {
+                document.getElementById('totalSpent').textContent = '₹0.00';
+                document.getElementById('totalTransactions').textContent = '0';
+                document.getElementById('topCategory').textContent = 'None';
+                return;
+            }
+
+            // Calculate totals
+            const totalSpent = transactions.reduce((sum, t) => sum + t.amount, 0);
+            const categoryTotals = {};
+            
+            transactions.forEach(t => {
+                categoryTotals[t.category] = (categoryTotals[t.category] || 0) + t.amount;
+            });
+
+            const topCategory = Object.keys(categoryTotals).reduce((a, b) => 
+                categoryTotals[a] > categoryTotals[b] ? a : b
+            );
+
+            // Update summary cards
+            document.getElementById('totalSpent').textContent = `₹${totalSpent.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+            document.getElementById('totalTransactions').textContent = transactions.length.toString();
+            document.getElementById('topCategory').textContent = topCategory;
+
+            // Update category breakdown
+            updateCategoryBreakdown(categoryTotals, totalSpent);
+            
+            // Update charts
+            updateCharts(categoryTotals, totalSpent);
+        }
+
+        // Update Category Breakdown
+        function updateCategoryBreakdown(categoryTotals, totalSpent) {
+            const breakdown = document.getElementById('categoryBreakdown');
+            
+            const breakdownHTML = Object.entries(categoryTotals)
+                .sort(([,a], [,b]) => b - a)
+                .map(([category, amount]) => {
+                    const percentage = ((amount / totalSpent) * 100).toFixed(1);
+                    return `
+                        <div class="flex items-center justify-between py-3 border-b border-gray-100 last:border-b-0">
+                            <div class="flex items-center space-x-3">
+                                <span class="text-lg">${getCategoryIcon(category)}</span>
+                                <div>
+                                    <p class="font-medium text-gray-900">${category}</p>
+                                    <p class="text-sm text-gray-500">${percentage}% of total spending</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <p class="font-semibold text-gray-900">₹${amount.toLocaleString('en-IN', {minimumFractionDigits: 2})}</p>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            
+            breakdown.innerHTML = breakdownHTML;
+        }
+
+        // Update Charts
+        function updateCharts(categoryTotals, totalSpent) {
+            // Destroy existing charts if they exist
+            if (window.pieChart) window.pieChart.destroy();
+            if (window.barChart) window.barChart.destroy();
+
+            const categories = Object.keys(categoryTotals);
+            const amounts = Object.values(categoryTotals);
+            const colors = ['#34D399', '#60A5FA', '#F59E0B', '#EF4444', '#8B5CF6'];
+
+            // Pie Chart
+            const pieCtx = document.getElementById('pieChart').getContext('2d');
+            window.pieChart = new Chart(pieCtx, {
+                type: 'pie',
+                data: {
+                    labels: categories,
+                    datasets: [{
+                        data: amounts,
+                        backgroundColor: colors.slice(0, categories.length),
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                usePointStyle: true
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const percentage = ((context.raw / totalSpent) * 100).toFixed(1);
+                                    return `${context.label}: ₹${context.raw.toLocaleString('en-IN', {minimumFractionDigits: 2})} (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Bar Chart - showing last 7 days
+            const barCtx = document.getElementById('barChart').getContext('2d');
+            const last7Days = [];
+            const dailySpending = new Array(7).fill(0);
+            
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                last7Days.push(date.toLocaleDateString('en-IN', { weekday: 'short' }));
+                
+                const daySpending = transactions
+                    .filter(t => {
+                        const tDate = new Date(t.date);
+                        return tDate.toDateString() === date.toDateString();
+                    })
+                    .reduce((sum, t) => sum + t.amount, 0);
+                
+                dailySpending[6-i] = daySpending;
+            }
+
+            window.barChart = new Chart(barCtx, {
+                type: 'bar',
+                data: {
+                    labels: last7Days,
+                    datasets: [{
+                        label: 'Daily Spending (₹)',
+                        data: dailySpending,
+                        backgroundColor: '#34D399',
+                        borderColor: '#10B981',
+                        borderWidth: 1,
+                        borderRadius: 4,
+                        borderSkipped: false,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `₹${context.raw.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return '₹' + value.toLocaleString('en-IN');
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Utility Functions
+        function getCategoryIcon(category) {
+            const icons = {
+                'Groceries': '🛒',
+                'Snacks': '🍿',
+                'Lending': '🤝',
+                'Others': '📦'
+            };
+            return icons[category] || '📦';
+        }
+
+        function formatDate(date) {
+            const now = new Date();
+            const diff = now - new Date(date);
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            
+            if (days === 0) return 'Today';
+            if (days === 1) return 'Yesterday';
+            if (days < 7) return `${days} days ago`;
+            
+            return new Date(date).toLocaleDateString('en-IN', { 
+                month: 'short', 
+                day: 'numeric' 
+            });
+        }
+
+        function updateUI() {
+            updateTransactionsList();
+            if (currentScreen === 'reports') {
+                updateReports();
+            }
+        }
+
+        // Initialize the application
+        init();
+    </script>
+</body>
+</html>
