@@ -9,6 +9,10 @@ export const transactions = pgTable("transactions", {
   category: text("category").notNull(),
   note: text("note"),
   location: text("location"),
+  recipient: text("recipient"), // Contact name or phone number
+  paymentMethod: text("payment_method").default("wallet"), // wallet, qr, contact
+  status: text("status").default("completed"), // completed, pending, offline
+  syncStatus: text("sync_status").default("synced"), // synced, pending
   date: timestamp("date").notNull().default(sql`now()`),
 });
 
@@ -16,7 +20,7 @@ export const insertTransactionSchema = createInsertSchema(transactions).omit({
   id: true,
   date: true,
 }).extend({
-  location: z.string().min(1, "Location is required"),
+  location: z.string().optional(),
 });
 
 export type InsertTransaction = z.infer<typeof insertTransactionSchema>;

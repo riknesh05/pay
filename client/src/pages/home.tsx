@@ -1,10 +1,15 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { Transaction } from "@shared/schema";
 import TransactionCard from "@/components/transaction-card";
+import QRScanner from "@/components/qr-scanner";
 import { formatIndianCurrency } from "@/lib/currency";
+import { QrCode, Users, BarChart3, Repeat } from "lucide-react";
 
 export default function Home() {
+  const [showQRScanner, setShowQRScanner] = useState(false);
+  
   const { data: transactions = [], isLoading } = useQuery<Transaction[]>({
     queryKey: ["/api/transactions"],
   });
@@ -35,19 +40,41 @@ export default function Home() {
       </div>
 
       {/* Quick Actions */}
+      <div className="grid grid-cols-2 gap-4 mb-4">
+        <div
+          onClick={() => setShowQRScanner(true)}
+          className="bg-white rounded-xl p-4 border border-gray-100 hover:border-primary/30 transition-colors cursor-pointer"
+        >
+          <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center mb-3">
+            <QrCode className="h-5 w-5 text-primary" />
+          </div>
+          <h3 className="font-semibold text-gray-900">Scan QR</h3>
+          <p className="text-sm text-gray-500 mt-1">Pay merchants</p>
+        </div>
+        <Link href="/send-money">
+          <div className="bg-white rounded-xl p-4 border border-gray-100 hover:border-primary/30 transition-colors cursor-pointer">
+            <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center mb-3">
+              <Users className="h-5 w-5 text-primary" />
+            </div>
+            <h3 className="font-semibold text-gray-900">Send Money</h3>
+            <p className="text-sm text-gray-500 mt-1">To contacts</p>
+          </div>
+        </Link>
+      </div>
+
       <div className="grid grid-cols-2 gap-4">
         <Link href="/reports">
           <div className="bg-white rounded-xl p-4 border border-gray-100 hover:border-primary/30 transition-colors cursor-pointer">
             <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center mb-3">
-              <span className="text-lg">📊</span>
+              <BarChart3 className="h-5 w-5 text-primary" />
             </div>
             <h3 className="font-semibold text-gray-900">View Reports</h3>
-            <p className="text-sm text-gray-500 mt-1">Track your spending</p>
+            <p className="text-sm text-gray-500 mt-1">Track spending</p>
           </div>
         </Link>
         <div className="bg-white rounded-xl p-4 border border-gray-100 hover:border-primary/30 transition-colors cursor-pointer opacity-50">
           <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center mb-3">
-            <span className="text-lg">🔄</span>
+            <Repeat className="h-5 w-5 text-gray-400" />
           </div>
           <h3 className="font-semibold text-gray-900">Quick Repeat</h3>
           <p className="text-sm text-gray-500 mt-1">Last transaction</p>
@@ -78,6 +105,12 @@ export default function Home() {
           )}
         </div>
       </div>
+
+      {/* QR Scanner Modal */}
+      <QRScanner
+        isOpen={showQRScanner}
+        onClose={() => setShowQRScanner(false)}
+      />
     </div>
   );
 }
