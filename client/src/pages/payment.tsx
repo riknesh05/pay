@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -7,11 +7,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatIndianCurrency, parseAmount } from "@/lib/currency";
+import { useGeolocation } from "@/hooks/use-geolocation";
+import { RefreshCw, MapPin } from "lucide-react";
 
 const paymentSchema = z.object({
   amount: z.string().min(1, "Amount is required"),
   note: z.string().optional(),
-  location: z.string().optional(),
+  location: z.string().min(1, "Location is required"),
 });
 
 type PaymentForm = z.infer<typeof paymentSchema>;
@@ -19,6 +21,7 @@ type PaymentForm = z.infer<typeof paymentSchema>;
 export default function Payment() {
   const [, setLocation] = useLocation();
   const [isProcessing, setIsProcessing] = useState(false);
+  const { address, loading: locationLoading, error: locationError, refetch } = useGeolocation();
 
   const form = useForm<PaymentForm>({
     resolver: zodResolver(paymentSchema),
@@ -29,11 +32,24 @@ export default function Payment() {
     },
   });
 
+  // Auto-populate location when available
+  useEffect(() => {
+    if (address && !form.getValues("location")) {
+      form.setValue("location", address);
+    }
+  }, [address, form]);
+
   const onSubmit = async (data: PaymentForm) => {
     const amount = parseAmount(data.amount);
     
     if (amount <= 0) {
       form.setError("amount", { message: "Please enter a valid amount" });
+      return;
+    }
+
+    // Validate location is provided
+    if (!data.location || data.location.trim() === '') {
+      form.setError("location", { message: "Location is required for payment" });
       return;
     }
 
@@ -43,7 +59,7 @@ export default function Payment() {
     setTimeout(() => {
       setIsProcessing(false);
       // Navigate to category selection with payment data
-      setLocation(`/category?amount=${amount}&note=${encodeURIComponent(data.note || '')}&location=${encodeURIComponent(data.location || '')}`);
+      setLocation(`/category?amount=${amount}&note=${encodeURIComponent(data.note || '')}&location=${encodeURIComponent(data.location)}`);
     }, 2000);
   };
 
@@ -56,6 +72,12 @@ export default function Payment() {
           </div>
           <h2 className="text-xl font-bold text-gray-900 mb-2">Make Payment</h2>
           <p className="text-gray-500">Enter amount and confirm payment</p>
+          {locationLoading && (
+            <div className="mt-2 flex items-center justify-center text-sm text-primary">
+              <MapPin className="h-4 w-4 mr-1 animate-pulse" />
+              Detecting your location...
+            </div>
+          )}
         </div>
 
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -97,20 +119,41 @@ export default function Payment() {
 
           <div>
             <Label htmlFor="location" className="block text-sm font-medium text-gray-700 mb-2">
-              Location (Optional)
+              Location *
             </Label>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <span className="text-gray-500">📍</span>
+                <MapPin className="h-4 w-4 text-gray-500" />
               </div>
               <Input
                 {...form.register("location")}
                 id="location"
                 type="text"
-                className="pl-10"
-                placeholder="Where did you pay?"
+                className="pl-10 pr-12"
+                placeholder={locationLoading ? "Detecting location..." : "Location required"}
+                disabled={locationLoading}
               />
+              <div className="absolute inset-y-0 right-0 pr-3 flex items-center">
+                <button
+                  type="button"
+                  onClick={refetch}
+                  disabled={locationLoading}
+                  className="text-gray-500 hover:text-primary disabled:opacity-50"
+                  title="Refresh location"
+                >
+                  <RefreshCw className={`h-4 w-4 ${locationLoading ? 'animate-spin' : ''}`} />
+                </button>
+              </div>
             </div>
+            {locationError && (
+              <p className="text-amber-600 text-sm mt-1 flex items-center">
+                <span className="mr-1">⚠️</span>
+                {locationError} - Please enter manually
+              </p>
+            )}
+            {form.formState.errors.location && (
+              <p className="text-red-500 text-sm mt-1">{form.formState.errors.location.message}</p>
+            )}
           </div>
 
           <div className="flex space-x-3 pt-4">

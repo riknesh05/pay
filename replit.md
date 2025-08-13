@@ -31,7 +31,7 @@ Preferred communication style: Simple, everyday language.
 - **Current**: In-memory Map-based storage (`MemStorage` class)
 - **Configured**: Drizzle ORM with PostgreSQL schema ready for production
 - **Database**: Neon serverless PostgreSQL (configured but not yet implemented)
-- **Schema**: Transactions table with id, amount, category, note, and timestamp fields
+- **Schema**: Transactions table with id, amount, category, note, location, and timestamp fields
 
 ### Authentication and Authorization
 - **Current State**: No authentication implemented
@@ -39,10 +39,12 @@ Preferred communication style: Simple, everyday language.
 - **Future Ready**: Session middleware and database session store prepared
 
 ### Transaction Management
-- **Data Flow**: Client form → validation → API endpoint → storage layer → response
-- **Categories**: Predefined categories (Groceries, Snacks, Lending, Others) with emoji icons
-- **Validation**: Amount and category required, optional notes
+- **Data Flow**: Client form → location detection → validation → API endpoint → storage layer → response
+- **Categories**: 13 comprehensive day-to-day categories (Groceries, Food & Dining, Transportation, Shopping, Bills & Utilities, Healthcare, Entertainment, Education, Travel, Fuel, ATM/Bank, Lending/EMI, Others) with emoji icons
+- **Validation**: Amount, category, and location required; optional notes
+- **Location**: Automatic geolocation detection with reverse geocoding, mandatory for all transactions
 - **Currency**: Indian Rupee formatting with proper localization
+- **Balance**: Dynamic balance calculation (₹25,000 starting balance minus total spent)
 
 ### UI/UX Architecture
 - **Design System**: Consistent theming with CSS custom properties

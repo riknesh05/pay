@@ -15,6 +15,8 @@ export const transactions = pgTable("transactions", {
 export const insertTransactionSchema = createInsertSchema(transactions).omit({
   id: true,
   date: true,
+}).extend({
+  location: z.string().min(1, "Location is required"),
 });
 
 export type InsertTransaction = z.infer<typeof insertTransactionSchema>;
